@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PayGuard UAE — WPS Payroll Compliance System</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f4f6f9;--bg2:#ffffff;--bg3:#eef1f6;--bg4:#e4e9f2;
+  --text:#0f1923;--muted:#637085;--faint:#a8b4c4;
+  --border:#dde3ed;--border2:#c8d0de;
+  --navy:#1a2744;--navy-l:rgba(26,39,68,0.08);
+  --blue:#2563eb;--blue-l:#eff6ff;--blue-d:#1e40af;
+  --green:#059669;--green-l:#ecfdf5;--green-d:#047857;
+  --red:#dc2626;--red-l:#fef2f2;
+  --amber:#d97706;--amber-l:#fffbeb;
+  --teal:#0891b2;--teal-l:#ecfeff;
+  --purple:#7c3aed;--purple-l:#f5f3ff;
+  --sh:0 1px 3px rgba(0,0,0,0.06),0 2px 8px rgba(0,0,0,0.04);
+  --sh-md:0 4px 16px rgba(0,0,0,0.08);
+  --sh-lg:0 8px 32px rgba(0,0,0,0.12);
+  --r:8px;--r-lg:14px;--r-xl:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sb{background:var(--navy);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-head{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sb-icon{width:38px;height:38px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sb-brand{font-weight:700;font-size:16px;color:white;letter-spacing:-0.01em;}
+.sb-tagline{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.06em;text-transform:uppercase;}
+.wps-status{background:rgba(255,255,255,0.06);border-radius:var(--r);padding:10px 12px;border:1px solid rgba(255,255,255,0.08);}
+.wps-status-row{display:flex;justify-content:space-between;align-items:center;}
+.wps-label{font-size:11px;color:rgba(255,255,255,0.45);font-weight:600;}
+.wps-val{font-size:12px;font-weight:700;}
+.wps-ok{color:#4ade80;}
+.wps-warn{color:#fbbf24;}
+.wps-err{color:#f87171;}
+.due-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px;display:inline-block;}
+.due-ok{background:rgba(74,222,128,0.15);color:#4ade80;}
+.due-warn{background:rgba(251,191,36,0.15);color:#fbbf24;}
+.sb-nav{padding:10px 0;flex:1;}
+.sb-sec{padding:6px 16px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.25);letter-spacing:0.1em;text-transform:uppercase;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;transition:all 0.15s;color:rgba(255,255,255,0.5);font-size:13px;font-weight:500;border-left:3px solid transparent;}
+.sb-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);}
+.sb-item.on{background:rgba(37,99,235,0.25);color:white;border-left-color:var(--blue);}
+.sb-ico{font-size:16px;width:20px;text-align:center;}
+.sb-badge{margin-left:auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;}
+.sb-badge.red{background:var(--red);color:white;}
+.sb-badge.grn{background:var(--green);color:white;}
+.sb-badge.blu{background:var(--blue);color:white;}
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.08);}
+.sf-card{display:flex;align-items:center;gap:10px;}
+.sf-ava{width:34px;height:34px;border-radius:50%;background:var(--blue-l);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:1.5px solid rgba(37,99,235,0.3);flex-shrink:0;}
+.sf-name{font-size:13px;font-weight:600;color:white;}
+.sf-role{font-size:11px;color:rgba(255,255,255,0.4);}
+
+/* ── MAIN ── */
+.main{background:var(--bg);overflow-y:auto;}
+.page{display:none;padding:26px 28px 48px;animation:fadeUp 0.2s ease;}
+.page.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.ph-title{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.02em;}
+.ph-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh);}
+.sc-lbl{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;}
+.sc-val{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.02em;}
+.sc-change{font-size:12px;margin-top:4px;font-weight:600;}
+.sc-ico{font-size:20px;float:right;margin-top:-2px;}
+
+/* ── COMPLIANCE BANNER ── */
+.comp-banner{border-radius:var(--r-lg);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;}
+.comp-banner.ok{background:var(--green-l);border:1px solid rgba(5,150,105,0.2);}
+.comp-banner.warn{background:var(--amber-l);border:1px solid rgba(217,119,6,0.2);}
+.comp-banner.err{background:var(--red-l);border:1px solid rgba(220,38,38,0.2);}
+.cb-ico{font-size:28px;flex-shrink:0;}
+.cb-title{font-size:15px;font-weight:700;color:var(--text);}
+.cb-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.cb-action{margin-left:auto;flex-shrink:0;}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.card-t{font-size:14px;font-weight:700;color:var(--text);}
+.card-b{padding:18px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* ── EMPLOYEE TABLE ── */
+.tbl{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:0.07em;padding:10px 14px;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border);}
+td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg3);}
+.td-m{color:var(--muted);}
+.td-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;}
+
+/* ── PAYSLIP PREVIEW ── */
+.payslip{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r-lg);padding:0;overflow:hidden;font-family:'IBM Plex Sans',sans-serif;}
+.ps-header{background:var(--navy);padding:20px 24px;color:white;}
+.ps-company{font-size:18px;font-weight:700;margin-bottom:2px;}
+.ps-meta{font-size:11px;opacity:0.6;}
+.ps-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;background:var(--blue);padding:8px 24px;color:white;}
+.ps-body{padding:20px 24px;}
+.ps-emp-row{display:flex;gap:24px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--border);}
+.ps-emp-field{flex:1;}
+.ps-emp-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;}
+.ps-emp-val{font-size:13px;font-weight:600;color:var(--text);}
+.ps-section{margin-bottom:16px;}
+.ps-sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.ps-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;}
+.ps-line-label{color:var(--muted);}
+.ps-line-val{font-weight:600;color:var(--text);}
+.ps-line-val.deduct{color:var(--red);}
+.ps-total{background:var(--navy);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;}
+.ps-total-lbl{font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.05em;}
+.ps-total-val{font-size:22px;font-weight:700;color:white;}
+.ps-footer{padding:12px 24px;background:var(--bg3);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;}
+
+/* ── WPS FILE ── */
+.wps-file-preview{background:var(--navy);border-radius:var(--r-lg);overflow:hidden;}
+.wfp-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.wfp-dot{width:12px;height:12px;border-radius:50%;}
+.wfp-filename{font-family:'IBM Plex Mono',monospace;font-size:13px;color:rgba(255,255,255,0.7);margin-left:4px;}
+.wfp-body{padding:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#a8d4ff;line-height:1.8;overflow-x:auto;}
+.wfp-comment{color:#6b8fa3;}
+.wfp-key{color:#79c0ff;}
+.wfp-val{color:#a5f3af;}
+.wfp-num{color:#ffa657;}
+.wfp-str{color:#ff7b72;}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.b-blue{background:var(--blue-l);color:var(--blue-d);}
+.b-green{background:var(--green-l);color:var(--green-d);}
+.b-red{background:var(--red-l);color:var(--red);}
+.b-amber{background:var(--amber-l);color:var(--amber);}
+.b-teal{background:var(--teal-l);color:var(--teal);}
+.b-purple{background:var(--purple-l);color:var(--purple);}
+.b-gray{background:var(--bg3);color:var(--muted);}
+.b-navy{background:var(--navy-l);color:var(--navy);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'IBM Plex Sans',sans-serif;transition:all 0.15s;letter-spacing:0.01em;}
+.btn-navy{background:var(--navy);color:white;}
+.btn-navy:hover{background:#243362;}
+.btn-blue{background:var(--blue);color:white;}
+.btn-blue:hover{background:var(--blue-d);}
+.btn-green{background:var(--green);color:white;}
+.btn-green:hover{background:var(--green-d);}
+.btn-ghost{background:var(--bg3);color:var(--muted);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text);}
+.btn-red{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,0.2);}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px;}
+.btn-full{width:100%;justify-content:center;}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;}
+.fi,.fs,.ft{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;font-family:'IBM Plex Sans',sans-serif;color:var(--text);background:var(--bg2);outline:none;transition:border-color 0.15s;}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--blue);}
+.ft{resize:vertical;min-height:80px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.fs option{background:var(--bg2);}
+.field-help{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* ── PROGRESS STEPS ── */
+.steps-bar{display:flex;margin-bottom:24px;}
+.step-item{display:flex;align-items:center;flex:1;}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;border:2px solid var(--border2);color:var(--muted);background:var(--bg2);transition:all 0.3s;}
+.step-circle.done{background:var(--green);border-color:var(--green);color:white;}
+.step-circle.active{background:var(--blue);border-color:var(--blue);color:white;}
+.step-label{font-size:12px;font-weight:600;color:var(--muted);margin-left:8px;}
+.step-label.active{color:var(--blue);}
+.step-label.done{color:var(--green);}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px;transition:background 0.3s;}
+.step-line.done{background:var(--green);}
+
+/* ── COMPLIANCE CHECK ── */
+.check-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.check-item:last-child{border-bottom:none;}
+.check-ico{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:1px;}
+.check-ico.pass{background:var(--green-l);color:var(--green);}
+.check-ico.fail{background:var(--red-l);color:var(--red);}
+.check-ico.warn{background:var(--amber-l);color:var(--amber);}
+.check-title{font-size:13px;font-weight:700;color:var(--text);}
+.check-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ── BAR CHART ── */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-lbl{font-size:12px;color:var(--muted);width:80px;text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:20px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:white;}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,25,35,0.55);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border-radius:var(--r-xl);padding:28px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;animation:mIn 0.2s ease;border:1px solid var(--border);box-shadow:var(--sh-lg);}
+@keyframes mIn{from{transform:scale(0.96);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:4px;color:var(--text);}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.modal-close{float:right;cursor:pointer;color:var(--muted);font-size:20px;margin-top:-4px;}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+
+/* ── TOGGLE ── */
+.tog-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.tog-row:last-child{border-bottom:none;}
+.tog{position:relative;width:38px;height:22px;cursor:pointer;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-sl{position:absolute;inset:0;background:var(--border2);border-radius:11px;transition:0.2s;}
+.tog-sl::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.2s;}
+.tog input:checked+.tog-sl{background:var(--blue);}
+.tog input:checked+.tog-sl::before{transform:translateX(16px);}
+
+/* ── TOAST ── */
+.toasts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:360px;}
+.toast{background:var(--text);color:white;padding:11px 16px;border-radius:var(--r-lg);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;animation:tIn 0.3s ease;box-shadow:var(--sh-lg);}
+.toast.ok{background:var(--green);}
+.toast.warn{background:var(--amber);}
+.toast.err{background:var(--red);}
+@keyframes tIn{from{transform:translateX(40px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ── EOSB CALC ── */
+.eosb-result{background:var(--navy);border-radius:var(--r-lg);padding:20px;color:white;text-align:center;margin-top:14px;}
+.eosb-val{font-size:32px;font-weight:700;color:#4ade80;font-family:'IBM Plex Mono',monospace;}
+.eosb-lbl{font-size:12px;opacity:0.6;margin-top:4px;}
+
+/* ── HISTORY ── */
+.hist-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);}
+.hist-item:last-child{border-bottom:none;}
+.hist-icon{width:38px;height:38px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.hist-title{font-size:13px;font-weight:700;color:var(--text);}
+.hist-sub{font-size:12px;color:var(--muted);margin-top:1px;}
+.hist-amount{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;text-align:right;flex-shrink:0;}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr;}
+  .sb{display:none;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .page{padding:16px;}
+}
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+
+<!-- MODAL: Add Employee -->
+<div class="modal-bg" id="addEmpModal">
+<div class="modal">
+  <span class="modal-close" onclick="closeM('addEmpModal')">✕</span>
+  <div class="modal-title">Add Employee</div>
+  <div class="modal-sub">Add a new employee to your WPS payroll.</div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Full Name (as per visa)</label><input class="fi" id="e-name" placeholder="Mohammed Ahmed Al Zaabi"/></div>
+    <div class="fg"><label class="fl">Employee ID</label><input class="fi" id="e-id" placeholder="EMP-0045"/></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Emirates ID</label><input class="fi" id="e-eid" placeholder="784-1990-1234567-8"/></div>
+    <div class="fg"><label class="fl">Nationality</label><input class="fi" id="e-nat" placeholder="Indian"/></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">IBAN (UAE)</label><input class="fi" id="e-iban" placeholder="AE070331234567890123456"/></div>
+    <div class="fg"><label class="fl">Bank Name</label>
+      <select class="fs" id="e-bank">
+        <option>Emirates NBD</option><option>ADCB</option><option>FAB</option><option>Dubai Islamic Bank</option>
+        <option>Mashreq Bank</option><option>ENBD</option><option>RAK Bank</option><option>HSBC UAE</option>
+      </select>
+    </div>
+  </div>
+  <div class="fr3">
+    <div class="fg"><label class="fl">Basic Salary (AED)</label><input class="fi" id="e-basic" type="number" placeholder="8000"/></div>
+    <div class="fg"><label class="fl">Housing Allowance</label><input class="fi" id="e-housing" type="number" placeholder="2000"/></div>
+    <div class="fg"><label class="fl">Transport Allow.</label><input class="fi" id="e-transport" type="number" placeholder="500"/></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Department</label>
+      <select class="fs" id="e-dept">
+        <option>Operations</option><option>Finance</option><option>HR</option><option>IT</option>
+        <option>Sales</option><option>Marketing</option><option>Management</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Start Date</label><input type="date" class="fi" id="e-start"/></div>
+  </div>
+  <div class="fg"><label class="fl">Contract Type</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <label style="display:flex;align-items:center;gap:7px;padding:9px;border:1.5px solid var(--blue);border-radius:var(--r);cursor:pointer;background:var(--blue-l);"><input type="radio" name="ctype" checked style="accent-color:var(--blue);"/><span style="font-size:13px;font-weight:600;">Full-time</span></label>
+      <label style="display:flex;align-items:center;gap:7px;padding:9px;border:1.5px solid var(--border2);border-radius:var(--r);cursor:pointer;"><input type="radio" name="ctype" style="accent-color:var(--blue);"/><span style="font-size:13px;font-weight:600;">Part-time</span></label>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost btn-sm" onclick="closeM('addEmpModal')">Cancel</button>
+    <button class="btn btn-blue btn-sm" onclick="addEmployee()">✓ Add to Payroll</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: View Payslip -->
+<div class="modal-bg" id="payslipModal">
+<div class="modal" style="max-width:560px;">
+  <span class="modal-close" onclick="closeM('payslipModal')">✕</span>
+  <div id="payslipContent"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost btn-sm" onclick="closeM('payslipModal')">Close</button>
+    <button class="btn btn-ghost btn-sm" onclick="toast('Sending to employee WhatsApp...','ok')">💬 WhatsApp</button>
+    <button class="btn btn-blue btn-sm" onclick="toast('Payslip PDF downloaded!','ok')">↓ Download PDF</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Violation Details -->
+<div class="modal-bg" id="violationModal">
+<div class="modal" style="max-width:500px;">
+  <span class="modal-close" onclick="closeM('violationModal')">✕</span>
+  <div class="modal-title">⚠️ WPS Compliance Violation</div>
+  <div class="modal-sub">Immediate action required to avoid MOHRE penalties.</div>
+  <div id="violationContent"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost btn-sm" onclick="closeM('violationModal')">Close</button>
+    <button class="btn btn-blue btn-sm" onclick="closeM('violationModal');showPg('wps',document.querySelector('[onclick*=wps]'))">Process Payroll Now →</button>
+  </div>
+</div>
+</div>
+
+<div class="shell">
+<!-- ── SIDEBAR ── -->
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">🛡️</div>
+      <div><div class="sb-brand">PayGuard UAE</div><div class="sb-tagline">WPS Compliance System</div></div>
+    </div>
+    <div class="wps-status">
+      <div class="wps-status-row">
+        <span class="wps-label">WPS Status</span>
+        <span class="wps-val wps-ok">✓ Compliant</span>
+      </div>
+      <div class="wps-status-row" style="margin-top:4px;">
+        <span class="wps-label">Last Payroll</span>
+        <span class="wps-val" style="color:rgba(255,255,255,0.7);font-size:11px;">Jan 31, 2025</span>
+      </div>
+      <span class="due-badge due-warn">⏰ Feb payroll due in 8 days</span>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Payroll</div>
+    <div class="sb-item on" onclick="showPg('dashboard',this)"><span class="sb-ico">📊</span>Dashboard</div>
+    <div class="sb-item" onclick="showPg('employees',this)"><span class="sb-ico">👥</span>Employees <span class="sb-badge blu" id="empCount">12</span></div>
+    <div class="sb-item" onclick="showPg('wps',this)"><span class="sb-ico">💳</span>Run Payroll</div>
+    <div class="sb-item" onclick="showPg('payslips',this)"><span class="sb-ico">📄</span>Payslips</div>
+    <div class="sb-sec">Compliance</div>
+    <div class="sb-item" onclick="showPg('compliance',this)"><span class="sb-ico">✅</span>WPS Compliance <span class="sb-badge grn">OK</span></div>
+    <div class="sb-item" onclick="showPg('violations',this)"><span class="sb-ico">⚠️</span>Violations <span class="sb-badge red">1</span></div>
+    <div class="sb-item" onclick="showPg('eosb',this)"><span class="sb-ico">🏦</span>EOSB Calculator</div>
+    <div class="sb-sec">Reports</div>
+    <div class="sb-item" onclick="showPg('history',this)"><span class="sb-ico">🕐</span>Payroll History</div>
+    <div class="sb-item" onclick="showPg('reports',this)"><span class="sb-ico">📋</span>Reports</div>
+    <div class="sb-item" onclick="showPg('settings',this)"><span class="sb-ico">⚙️</span>Settings</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sf-card">
+      <div class="sf-ava">NR</div>
+      <div><div class="sf-name">Nadia Al Rashidi</div><div class="sf-role">HR & Payroll Manager</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page on" id="pg-dashboard">
+  <div class="ph">
+    <div><div class="ph-title">Payroll Dashboard</div><div class="ph-sub">February 2025 · Al Zaabi Trading LLC — UAE WPS Compliant</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm" onclick="openM('addEmpModal')">+ Employee</button>
+      <button class="btn btn-blue" onclick="showPg('wps',document.querySelector('[onclick*=wps]'))">▶ Run Payroll</button>
+    </div>
+  </div>
+
+  <div class="comp-banner warn">
+    <div class="cb-ico">⏰</div>
+    <div><div class="cb-title">February 2025 WPS Deadline: February 26, 2025</div>
+    <div class="cb-sub">You have 8 days to process and submit payroll via WPS. Late submission may result in MOHRE fines of AED 5,000–50,000 and work permit ban.</div></div>
+    <button class="btn btn-navy btn-sm cb-action" onclick="showPg('wps',document.querySelector('[onclick*=wps]'))">Process Now →</button>
+  </div>
+
+  <div class="stats">
+    <div class="sc"><div class="sc-lbl">Total Employees <span class="sc-ico">👥</span></div><div class="sc-val" id="dashEmpCount">12</div><div class="sc-change" style="color:var(--blue);">2 new this month</div></div>
+    <div class="sc"><div class="sc-lbl">Monthly Payroll <span class="sc-ico">💰</span></div><div class="sc-val" id="dashPayroll">142K</div><div class="sc-change" style="color:var(--muted);">AED total</div></div>
+    <div class="sc"><div class="sc-lbl">WPS Compliance <span class="sc-ico">✅</span></div><div class="sc-val" style="color:var(--green);">100%</div><div class="sc-change" style="color:var(--green);">All employees enrolled</div></div>
+    <div class="sc"><div class="sc-lbl">Avg Salary <span class="sc-ico">📊</span></div><div class="sc-val" id="dashAvg">11.8K</div><div class="sc-change" style="color:var(--muted);">AED / month</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-h"><div class="card-t">February Payroll Summary</div><button class="btn btn-ghost btn-sm" onclick="showPg('payslips',document.querySelector('[onclick*=payslips]'))">View All</button></div>
+      <div class="card-b" id="payrollSummary"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">Salary Distribution by Department</div></div>
+      <div class="card-b" id="deptChart"></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="card-t">WPS Submission History</div></div>
+      <div class="card-b" id="submissionHistory"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">Compliance Alerts</div></div>
+      <div class="card-b" id="complianceAlerts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EMPLOYEES ══ -->
+<div class="page" id="pg-employees">
+  <div class="ph">
+    <div><div class="ph-title">Employee Register</div><div class="ph-sub">All WPS-enrolled employees and salary details.</div></div>
+    <button class="btn btn-blue" onclick="openM('addEmpModal')">+ Add Employee</button>
+  </div>
+  <div class="card"><div class="tbl">
+    <table>
+      <thead><tr><th>Employee</th><th>Emirates ID</th><th>IBAN</th><th>Basic Salary</th><th>Total Salary</th><th>Department</th><th>WPS Status</th><th>Action</th></tr></thead>
+      <tbody id="employeeTable"></tbody>
+    </table>
+  </div></div>
+</div>
+
+<!-- ══ RUN PAYROLL / WPS ══ -->
+<div class="page" id="pg-wps">
+  <div class="ph">
+    <div><div class="ph-title">Run Payroll — February 2025</div><div class="ph-sub">Generate WPS salary file and submit to CBUAE.</div></div>
+  </div>
+
+  <div class="steps-bar" id="wpsStepBar"></div>
+
+  <!-- Step 1: Review -->
+  <div id="wpsStep1">
+    <div class="comp-banner ok" style="margin-bottom:16px;">
+      <div class="cb-ico">✅</div>
+      <div><div class="cb-title">Pre-Payroll Check Passed — 12/12 employees ready</div>
+      <div class="cb-sub">All employees have valid Emirates IDs, active IBANs, and WPS enrollment confirmed.</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-h"><div class="card-t">Payroll Review — February 2025</div><div style="font-size:13px;color:var(--muted);">Period: Feb 1 – Feb 28, 2025</div></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Employee</th><th>Basic</th><th>Allowances</th><th>Additions</th><th>Deductions</th><th>Net Pay (AED)</th><th>Edit</th></tr></thead>
+        <tbody id="payrollReviewTable"></tbody>
+      </table></div>
+      <div style="padding:14px 18px;background:var(--bg3);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);">Total Payroll</div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);font-family:'IBM Plex Mono',monospace;" id="totalPayrollAmt">AED 142,350</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="toast('Payroll exported to Excel','ok')">↓ Export Excel</button>
+      <button class="btn btn-blue" onclick="goWpsStep(2)">Approve & Generate WPS File →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: WPS File -->
+  <div id="wpsStep2" style="display:none;">
+    <div class="g2">
+      <div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px;">📄 Generated WPS SIF File</div>
+        <div class="wps-file-preview">
+          <div class="wfp-header">
+            <div class="wfp-dot" style="background:#ff5f56;"></div>
+            <div class="wfp-dot" style="background:#ffbd2e;margin-left:6px;"></div>
+            <div class="wfp-dot" style="background:#27c93f;margin-left:6px;"></div>
+            <span class="wfp-filename">WPS_AlZaabiTrading_FEB2025.sif</span>
+          </div>
+          <div class="wfp-body" id="wpsFileContent"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-ghost btn-sm" onclick="toast('SIF file downloaded!','ok')">↓ Download .SIF</button>
+          <button class="btn btn-ghost btn-sm" onclick="toast('CSV exported!','ok')">↓ Download CSV</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px;">🔍 File Validation</div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-b" id="wpsValidation"></div>
+        </div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px;">📋 Submission Checklist</div>
+        <div class="card">
+          <div class="card-b" id="submissionChecklist"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-ghost" onclick="goWpsStep(1)">← Back</button>
+      <button class="btn btn-green" onclick="goWpsStep(3)">✓ Submit to CBUAE →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Confirm -->
+  <div id="wpsStep3" style="display:none;">
+    <div style="text-align:center;padding:40px 20px;">
+      <div style="width:80px;height:80px;border-radius:50%;background:var(--green-l);border:3px solid rgba(5,150,105,0.2);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 18px;">✅</div>
+      <div style="font-size:24px;font-weight:700;margin-bottom:8px;color:var(--text);">Payroll Submitted!</div>
+      <div style="font-size:14px;color:var(--muted);max-width:480px;margin:0 auto 24px;line-height:1.7;">February 2025 payroll has been submitted to the Central Bank of UAE via WPS. All 12 employees will receive their salaries within 1–3 banking days.</div>
+      <div style="background:var(--bg3);border-radius:var(--r-lg);padding:18px;max-width:480px;margin:0 auto 20px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">WPS Reference No.</span><span style="font-weight:700;font-family:'IBM Plex Mono',monospace;">WPS-2025-02-AZ-8841</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">Submission Time</span><span style="font-weight:700;" id="submitTime"></span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">Employees Paid</span><span style="font-weight:700;">12 employees</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px;"><span style="color:var(--muted);">Total Amount</span><span style="font-weight:700;color:var(--green);">AED 142,350</span></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-ghost" onclick="toast('Confirmation sent to HR email','ok')">📧 Email Confirmation</button>
+        <button class="btn btn-blue" onclick="showPg('payslips',document.querySelector('[onclick*=payslips]'))">View Payslips →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYSLIPS ══ -->
+<div class="page" id="pg-payslips">
+  <div class="ph">
+    <div><div class="ph-title">Employee Payslips</div><div class="ph-sub">February 2025 · Click to view and download.</div></div>
+    <div style="display:flex;gap:8px;">
+      <select style="padding:8px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:'IBM Plex Sans',sans-serif;font-size:13px;background:var(--bg2);color:var(--text);outline:none;" onchange="toast('Period changed','')">
+        <option>February 2025</option><option>January 2025</option><option>December 2024</option>
+      </select>
+      <button class="btn btn-blue" onclick="toast('All payslips downloading as ZIP...','ok')">↓ Download All</button>
+    </div>
+  </div>
+  <div class="card"><div class="tbl"><table>
+    <thead><tr><th>Employee</th><th>Basic Salary</th><th>Allowances</th><th>Additions</th><th>Deductions</th><th>Net Pay</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="payslipsTable"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ══ COMPLIANCE ══ -->
+<div class="page" id="pg-compliance">
+  <div class="ph"><div><div class="ph-title">WPS Compliance Dashboard</div><div class="ph-sub">UAE MOHRE & CBUAE regulatory status.</div></div></div>
+  <div class="comp-banner ok" style="margin-bottom:20px;">
+    <div class="cb-ico">🛡️</div>
+    <div><div class="cb-title">Al Zaabi Trading LLC — WPS Compliant</div>
+    <div class="cb-sub">All compliance checks passed. Last audit: January 31, 2025. Next deadline: February 26, 2025.</div></div>
+    <span class="badge b-green" style="margin-left:auto;">COMPLIANT</span>
+  </div>
+  <div class="g2" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-h"><div class="card-t">Compliance Checklist</div></div>
+      <div class="card-b" id="complianceChecklist"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">UAE Labour Law Summary</div></div>
+      <div class="card-b" id="labourLaw"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div class="card-t">Penalty Framework — Late WPS Submission</div></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Delay</th><th>Penalty Type</th><th>Fine Amount</th><th>Additional Action</th></tr></thead>
+      <tbody id="penaltyTable"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══ VIOLATIONS ══ -->
+<div class="page" id="pg-violations">
+  <div class="ph"><div><div class="ph-title">Compliance Violations</div><div class="ph-sub">Historical and current WPS violations.</div></div></div>
+  <div class="comp-banner warn" style="margin-bottom:20px;">
+    <div class="cb-ico">⚠️</div>
+    <div><div class="cb-title">1 Past Violation Detected</div>
+    <div class="cb-sub">December 2024 payroll was submitted 3 days late. Fine of AED 10,000 was paid. All subsequent months are compliant.</div></div>
+  </div>
+  <div class="card"><div class="tbl"><table>
+    <thead><tr><th>Month</th><th>Violation Type</th><th>Days Late</th><th>Fine Paid</th><th>Status</th><th>Details</th></tr></thead>
+    <tbody id="violationsTable"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ══ EOSB ══ -->
+<div class="page" id="pg-eosb">
+  <div class="ph"><div><div class="ph-title">EOSB Calculator</div><div class="ph-sub">End of Service Gratuity — UAE Federal Law.</div></div></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Calculate Gratuity</div></div>
+        <div class="card-b">
+          <div class="fg"><label class="fl">Employee</label>
+            <select class="fs" id="eosb-emp" onchange="calcEOSB()">
+              <option value="8000">Mohammed Al Zaabi (Basic: AED 8,000)</option>
+              <option value="12000">Sara Ahmed (Basic: AED 12,000)</option>
+              <option value="9500">Priya Sharma (Basic: AED 9,500)</option>
+              <option value="15000">Khalid Hassan (Basic: AED 15,000)</option>
+            </select>
+          </div>
+          <div class="fr">
+            <div class="fg"><label class="fl">Start Date</label><input type="date" class="fi" id="eosb-start" value="2020-03-01" oninput="calcEOSB()"/></div>
+            <div class="fg"><label class="fl">End Date</label><input type="date" class="fi" id="eosb-end" oninput="calcEOSB()"/></div>
+          </div>
+          <div class="fg"><label class="fl">Reason for Leaving</label>
+            <select class="fs" id="eosb-reason" onchange="calcEOSB()">
+              <option value="1">Resignation (≥5 years)</option>
+              <option value="0.5">Resignation (3–5 years, 2/3 entitlement)</option>
+              <option value="0.33">Resignation (1–3 years, 1/3 entitlement)</option>
+              <option value="1">Termination by Employer</option>
+              <option value="1">End of Contract</option>
+              <option value="0">Termination for cause (Article 120)</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Unpaid Leave Days</label><input type="number" class="fi" id="eosb-leave" value="0" oninput="calcEOSB()" placeholder="0"/></div>
+          <div class="eosb-result" id="eosbResult">
+            <div class="eosb-val" id="eosbAmount">AED 0</div>
+            <div class="eosb-lbl">Estimated EOSB Entitlement</div>
+          </div>
+          <button class="btn btn-blue btn-full" style="margin-top:12px;" onclick="toast('EOSB report generated!','ok')">📄 Generate EOSB Letter</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-h"><div class="card-t">EOSB Calculation Guide</div></div>
+        <div class="card-b" id="eosbGuide"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">EOSB Provisions by Seniority</div></div>
+        <div class="card-b" id="eosbTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div class="page" id="pg-history">
+  <div class="ph"><div><div class="ph-title">Payroll History</div><div class="ph-sub">All submitted payroll cycles.</div></div>
+  <button class="btn btn-ghost btn-sm" onclick="toast('Annual payroll report exported!','ok')">↓ Annual Report</button></div>
+  <div class="card"><div class="tbl"><table>
+    <thead><tr><th>Period</th><th>Processed On</th><th>Employees</th><th>Total Amount</th><th>WPS Ref</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="historyTable"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ══ REPORTS ══ -->
+<div class="page" id="pg-reports">
+  <div class="ph"><div><div class="ph-title">Payroll Reports</div><div class="ph-sub">Generate statutory and management reports.</div></div></div>
+  <div class="g3" id="reportCards"></div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div class="page" id="pg-settings">
+  <div class="ph"><div><div class="ph-title">Company Settings</div></div>
+  <button class="btn btn-blue" onclick="toast('Settings saved!','ok')">Save Changes</button></div>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-h"><div class="card-t">Company Information</div></div>
+        <div class="card-b">
+          <div class="fg"><label class="fl">Company Name</label><input class="fi" value="Al Zaabi Trading LLC"/></div>
+          <div class="fg"><label class="fl">Trade Licence No.</label><input class="fi" value="DED-2018-0045892" style="font-family:'IBM Plex Mono',monospace;"/></div>
+          <div class="fg"><label class="fl">MOHRE Establishment No.</label><input class="fi" value="EST-2018-001234" style="font-family:'IBM Plex Mono',monospace;"/></div>
+          <div class="fg"><label class="fl">Company IBAN (Salary Account)</label><input class="fi" value="AE070331234567890123456" style="font-family:'IBM Plex Mono',monospace;"/></div>
+          <div class="fg"><label class="fl">WPS Agent ID</label><input class="fi" value="ENBD-WPS-AZ-4521" style="font-family:'IBM Plex Mono',monospace;"/></div>
+          <div class="fg"><label class="fl">Payroll Deadline Day</label>
+            <select class="fs"><option>25th of each month</option><option>26th</option><option>27th</option><option>28th</option><option>Last working day</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-h"><div class="card-t">Payroll Automation</div></div>
+        <div class="card-b">
+          <div class="tog-row"><div><div style="font-size:13px;font-weight:600;color:var(--text);">Auto-generate WPS file on approval</div><div style="font-size:11px;color:var(--muted);">Generate SIF file immediately after payroll approval</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          <div class="tog-row"><div><div style="font-size:13px;font-weight:600;color:var(--text);">Email payslips to employees</div><div style="font-size:11px;color:var(--muted);">Send PDF payslips on salary processing day</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          <div class="tog-row"><div><div style="font-size:13px;font-weight:600;color:var(--text);">WhatsApp salary notifications</div><div style="font-size:11px;color:var(--muted);">Notify employees when salary is credited</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          <div class="tog-row"><div><div style="font-size:13px;font-weight:600;color:var(--text);">WPS deadline reminders</div><div style="font-size:11px;color:var(--muted);">Remind HR 15, 7, and 3 days before deadline</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          <div class="tog-row"><div><div style="font-size:13px;font-weight:600;color:var(--text);">MOHRE violation alerts</div><div style="font-size:11px;color:var(--muted);">Instant alert if compliance breach detected</div></div><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          <div class="fg" style="margin-top:12px;"><label class="fl">HR Manager Email</label><input class="fi" value="nadia.hr@alzaabitrading.ae"/></div>
+          <div class="fg"><label class="fl">HR WhatsApp</label><input class="fi" value="+971 50 123 4567"/></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────────────────────
+let employees = [
+  {id:'EMP-001',name:'Mohammed Al Zaabi',eid:'784-1985-1234567-8',iban:'AE070331234567890123456',bank:'Emirates NBD',basic:8000,housing:2000,transport:500,dept:'Operations',start:'2019-03-01',status:'active'},
+  {id:'EMP-002',name:'Sara Ahmed Al Blooshi',eid:'784-1990-7654321-2',iban:'AE260030012345678901234',bank:'ADCB',basic:12000,housing:3000,transport:800,dept:'Finance',start:'2020-06-15',status:'active'},
+  {id:'EMP-003',name:'Priya Sharma',eid:'784-1988-1111222-3',iban:'AE070331111222333444555',bank:'FAB',basic:9500,housing:2500,transport:600,dept:'HR',start:'2021-01-10',status:'active'},
+  {id:'EMP-004',name:'Khalid Hassan Al Rashidi',eid:'784-1982-9876543-4',iban:'AE260030098765432101234',bank:'ADCB',basic:15000,housing:4000,transport:1000,dept:'Management',start:'2018-09-01',status:'active'},
+  {id:'EMP-005',name:'Ravi Kumar',eid:'784-1992-4444555-5',iban:'AE070334444555666777888',bank:'Emirates NBD',basic:7500,housing:1800,transport:500,dept:'Operations',start:'2022-03-20',status:'active'},
+  {id:'EMP-006',name:'Fatima Al Nouri',eid:'784-1995-3333444-6',iban:'AE260030033344455566677',bank:'FAB',basic:11000,housing:2800,transport:700,dept:'Sales',start:'2020-11-01',status:'active'},
+  {id:'EMP-007',name:'Ahmed Ibrahim',eid:'784-1991-6666777-7',iban:'AE070336666777888999000',bank:'Mashreq',basic:8500,housing:2200,transport:550,dept:'IT',start:'2021-07-15',status:'active'},
+  {id:'EMP-008',name:'Deepa Nair',eid:'784-1989-2222333-8',iban:'AE260030022233344455566',bank:'Emirates NBD',basic:10000,housing:2600,transport:650,dept:'Marketing',start:'2021-04-01',status:'active'},
+  {id:'EMP-009',name:'Omar Al Falasi',eid:'784-1987-8888999-9',iban:'AE070338888999000111222',bank:'DIB',basic:13000,housing:3500,transport:900,dept:'Finance',start:'2019-08-20',status:'active'},
+  {id:'EMP-010',name:'Anitha Krishnan',eid:'784-1993-5555666-0',iban:'AE260030055566677788899',bank:'ADCB',basic:7000,housing:1700,transport:450,dept:'Operations',start:'2022-09-01',status:'active'},
+  {id:'EMP-011',name:'Majid Al Suwaidi',eid:'784-1986-7777888-1',iban:'AE070337777888999000111',bank:'FAB',basic:16000,housing:4500,transport:1200,dept:'Management',start:'2017-02-01',status:'active'},
+  {id:'EMP-012',name:'Lena Mikhail',eid:'784-1994-1234321-2',iban:'AE260030012343219876543',bank:'Emirates NBD',basic:8800,housing:2300,transport:580,dept:'Sales',start:'2022-11-15',status:'active'},
+];
+
+let wpsStep = 1;
+
+const payrollHistory=[
+  {period:'January 2025',date:'Jan 30, 2025',employees:12,total:140820,ref:'WPS-2025-01-AZ-7729',status:'submitted',days:0},
+  {period:'December 2024',date:'Jan 2, 2025',employees:12,total:140820,ref:'WPS-2024-12-AZ-6618',status:'late',days:3},
+  {period:'November 2024',date:'Nov 27, 2024',employees:11,total:129200,ref:'WPS-2024-11-AZ-5507',status:'submitted',days:0},
+  {period:'October 2024',date:'Oct 29, 2024',employees:11,total:129200,ref:'WPS-2024-10-AZ-4496',status:'submitted',days:0},
+  {period:'September 2024',date:'Sep 26, 2024',employees:10,total:118640,ref:'WPS-2024-09-AZ-3385',status:'submitted',days:0},
+  {period:'August 2024',date:'Aug 27, 2024',employees:10,total:118640,ref:'WPS-2024-08-AZ-2274',status:'submitted',days:0},
+];
+
+const penalties=[
+  {delay:'1–7 days',type:'Warning + Fine',fine:'AED 5,000',action:'First offence warning letter'},
+  {delay:'8–15 days',type:'Fine',fine:'AED 15,000',action:'Work permit freeze for new hires'},
+  {delay:'16–30 days',type:'Heavy Fine',fine:'AED 30,000',action:'Business licence suspension risk'},
+  {delay:'>30 days',type:'Maximum Penalty',fine:'AED 50,000',action:'Full work permit ban + prosecution'},
+];
+
+const violations=[
+  {month:'December 2024',type:'Late WPS Submission',late:3,fine:'AED 10,000',status:'resolved'},
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function totalSalary(e){return e.basic+e.housing+e.transport;}
+function formatAED(n){return 'AED '+Number(n).toLocaleString();}
+function ibanDisplay(iban){return iban.substring(0,6)+'...'+iban.slice(-4);}
+function yearsOfService(startDate){
+  const s=new Date(startDate),now=new Date();
+  return ((now-s)/(1000*60*60*24*365.25));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const totalPayroll=employees.reduce((a,e)=>a+totalSalary(e),0);
+  document.getElementById('dashEmpCount').textContent=employees.length;
+  document.getElementById('dashPayroll').textContent=Math.round(totalPayroll/1000)+'K';
+  document.getElementById('dashAvg').textContent=(totalPayroll/employees.length/1000).toFixed(1)+'K';
+
+  // Payroll summary top 5
+  document.getElementById('payrollSummary').innerHTML=employees.slice(0,5).map(e=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--blue-l);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${e.name.split(' ')[0]} ${e.name.split(' ').slice(-1)[0]}</div><div style="font-size:11px;color:var(--muted);">${e.dept} · ${e.bank}</div></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;">${formatAED(totalSalary(e))}</div>
+    </div>`).join('')+`<div style="padding:10px 0;font-size:12px;color:var(--muted);text-align:center;cursor:pointer;" onclick="showPg('employees',document.querySelector('[onclick*=employees]'))">+ ${employees.length-5} more employees</div>`;
+
+  // Dept chart
+  const depts={};employees.forEach(e=>{depts[e.dept]=(depts[e.dept]||0)+totalSalary(e);});
+  const maxD=Math.max(...Object.values(depts));
+  const colors=['var(--blue)','var(--teal)','var(--green)','var(--purple)','var(--amber)','var(--red)'];
+  document.getElementById('deptChart').innerHTML=Object.entries(depts).map(([d,v],i)=>`
+    <div class="bar-row"><span class="bar-lbl">${d}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxD*100)}%;background:${colors[i%colors.length]};">${formatAED(v)}</div></div></div>`).join('');
+
+  // Submission history
+  document.getElementById('submissionHistory').innerHTML=payrollHistory.slice(0,4).map(h=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:20px;">${h.status==='submitted'?'✅':h.status==='late'?'⚠️':'⏳'}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${h.period}</div><div style="font-size:11px;color:var(--muted);">${h.date} · ${h.employees} employees</div></div>
+      <div style="text-align:right;"><div style="font-size:13px;font-weight:600;">${formatAED(h.total)}</div><span class="badge ${h.status==='submitted'?'b-green':h.status==='late'?'b-amber':'b-blue'}">${h.status==='late'?'Late '+h.days+'d':h.status}</span></div>
+    </div>`).join('');
+
+  // Compliance alerts
+  document.getElementById('complianceAlerts').innerHTML=[
+    {ico:'⏰',bg:'var(--amber-l)',title:'February deadline in 8 days',sub:'WPS payroll must be submitted by Feb 26, 2025',level:'warn'},
+    {ico:'✅',bg:'var(--green-l)',title:'All employees WPS enrolled',sub:'12/12 employees have active IBAN & EID',level:'ok'},
+    {ico:'✅',bg:'var(--green-l)',title:'MOHRE establishment registered',sub:'EST-2018-001234 · Active',level:'ok'},
+    {ico:'✅',bg:'var(--green-l)',title:'January 2025 payroll — Compliant',sub:'Submitted Jan 30, 2025 · Ref: WPS-2025-01-AZ-7729',level:'ok'},
+  ].map(a=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+    <div style="width:34px;height:34px;border-radius:9px;background:${a.bg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${a.ico}</div>
+    <div><div style="font-size:13px;font-weight:700;">${a.title}</div><div style="font-size:12px;color:var(--muted);">${a.sub}</div></div>
+  </div>`).join('');
+}
+
+function renderEmployees(){
+  document.getElementById('empCount').textContent=employees.length;
+  document.getElementById('employeeTable').innerHTML=employees.map(e=>`
+    <tr>
+      <td><div style="font-weight:600;">${e.name}</div><div style="font-size:11px;color:var(--muted);">${e.id} · ${e.dept}</div></td>
+      <td class="td-mono">${e.eid}</td>
+      <td class="td-mono">${ibanDisplay(e.iban)}<div style="font-size:11px;color:var(--muted);">${e.bank}</div></td>
+      <td class="td-mono">${formatAED(e.basic)}</td>
+      <td class="td-mono" style="font-weight:700;">${formatAED(totalSalary(e))}</td>
+      <td><span class="badge b-blue">${e.dept}</span></td>
+      <td><span class="badge b-green">✓ WPS Active</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openPayslip('${e.id}')">Payslip</button>
+        <button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="toast('Editing ${e.name.split(' ')[0]}...','')">Edit</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderPayrollReview(){
+  let total=0;
+  const rows=employees.map(e=>{
+    const allowances=e.housing+e.transport;
+    const net=totalSalary(e);
+    total+=net;
+    return `<tr>
+      <td><div style="font-weight:600;">${e.name}</div><div style="font-size:11px;color:var(--muted);">${e.id}</div></td>
+      <td class="td-mono">${formatAED(e.basic)}</td>
+      <td class="td-mono">${formatAED(allowances)}</td>
+      <td class="td-mono" style="color:var(--green);">AED 0</td>
+      <td class="td-mono" style="color:var(--red);">AED 0</td>
+      <td class="td-mono" style="font-weight:700;">${formatAED(net)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="toast('Editing salary for ${e.name.split(' ')[0]}...','')">Edit</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('payrollReviewTable').innerHTML=rows;
+  document.getElementById('totalPayrollAmt').textContent=formatAED(total);
+}
+
+function renderWPSFile(){
+  const lines=employees.map((e,i)=>`  <span class="wfp-comment">// Employee ${i+1}: ${e.name}</span>
+  <span class="wfp-key">  "employee_id"</span>: <span class="wfp-str">"${e.id}"</span>,
+  <span class="wfp-key">  "emirates_id"</span>: <span class="wfp-str">"${e.eid}"</span>,
+  <span class="wfp-key">  "iban"</span>: <span class="wfp-str">"${e.iban}"</span>,
+  <span class="wfp-key">  "bank_code"</span>: <span class="wfp-str">"${getBankCode(e.bank)}"</span>,
+  <span class="wfp-key">  "net_salary"</span>: <span class="wfp-num">${totalSalary(e)}.00</span>,
+  <span class="wfp-key">  "salary_month"</span>: <span class="wfp-str">"202502"</span>,
+  <span class="wfp-key">  "payment_date"</span>: <span class="wfp-str">"2025-02-28"</span>,`).join('\n\n');
+
+  document.getElementById('wpsFileContent').innerHTML=`<span class="wfp-comment">// WPS Standard Interface File (SIF)</span>
+<span class="wfp-comment">// Generated by PayGuard UAE · ${new Date().toLocaleDateString()}</span>
+<span class="wfp-comment">// CBUAE WPS Format v3.0</span>
+
+{
+<span class="wfp-key">  "employer"</span>: {
+    <span class="wfp-key">"establishment_id"</span>: <span class="wfp-str">"EST-2018-001234"</span>,
+    <span class="wfp-key">"company_name"</span>: <span class="wfp-str">"Al Zaabi Trading LLC"</span>,
+    <span class="wfp-key">"wps_agent"</span>: <span class="wfp-str">"Emirates NBD"</span>,
+    <span class="wfp-key">"payroll_period"</span>: <span class="wfp-str">"2025-02"</span>,
+    <span class="wfp-key">"total_employees"</span>: <span class="wfp-num">${employees.length}</span>,
+    <span class="wfp-key">"total_amount"</span>: <span class="wfp-num">${employees.reduce((a,e)=>a+totalSalary(e),0)}.00</span>
+  },
+  <span class="wfp-key">"employees"</span>: [
+${lines}
+  ]
+}`;
+
+  // Validation checks
+  document.getElementById('wpsValidation').innerHTML=[
+    {ico:'✅',title:'File format valid (SIF v3.0)',ok:true},
+    {ico:'✅',title:'All IBANs validated',ok:true},
+    {ico:'✅',title:'Emirates IDs verified',ok:true},
+    {ico:'✅',title:'Total amount matched',ok:true},
+    {ico:'✅',title:'All bank codes resolved',ok:true},
+    {ico:'✅',title:'No duplicate entries',ok:true},
+    {ico:'✅',title:'Payroll period valid',ok:true},
+  ].map(c=>`<div class="check-item"><div class="check-ico pass">${c.ico}</div><div><div class="check-title">${c.title}</div></div></div>`).join('');
+
+  // Checklist
+  document.getElementById('submissionChecklist').innerHTML=[
+    'Upload SIF file to CBUAE WPS portal (smartservices.mohre.gov.ae)',
+    'Or submit through your WPS Agent (bank) portal',
+    'Retain WPS reference number for records',
+    'Ensure funds in salary account before deadline',
+    'Confirm payroll credited within 3 banking days',
+  ].map((c,i)=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="font-weight:700;color:var(--blue);flex-shrink:0;">${i+1}.</span><span style="color:var(--muted);">${c}</span></div>`).join('');
+}
+
+function getBankCode(bank){
+  const codes={'Emirates NBD':'EBILAEAD','ADCB':'ADCBAEAA','FAB':'FABUILAA','Dubai Islamic Bank':'DUIBAEADXXX','Mashreq Bank':'BOMLAEAD','RAK Bank':'RAKBAEAD','HSBC UAE':'BBMEAEADXXX'};
+  return codes[bank]||'XXXXXXXX';
+}
+
+function renderPayslips(){
+  document.getElementById('payslipsTable').innerHTML=employees.map(e=>`
+    <tr>
+      <td><div style="font-weight:600;">${e.name}</div><div style="font-size:11px;color:var(--muted);">${e.id}</div></td>
+      <td class="td-mono">${formatAED(e.basic)}</td>
+      <td class="td-mono">${formatAED(e.housing+e.transport)}</td>
+      <td class="td-mono" style="color:var(--green);">AED 0</td>
+      <td class="td-mono" style="color:var(--red);">AED 0</td>
+      <td class="td-mono" style="font-weight:700;">${formatAED(totalSalary(e))}</td>
+      <td><span class="badge b-green">Paid</span></td>
+      <td>
+        <button class="btn btn-blue btn-sm" onclick="openPayslip('${e.id}')">View</button>
+        <button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="toast('Payslip sent to '+('${e.name}'.split(' ')[0])+'!','ok')">💬</button>
+      </td>
+    </tr>`).join('');
+}
+
+function openPayslip(eid){
+  const e=employees.find(x=>x.id===eid);if(!e)return;
+  const yos=yearsOfService(e.start).toFixed(1);
+  document.getElementById('payslipContent').innerHTML=`
+    <div class="payslip">
+      <div class="ps-header">
+        <div class="ps-company">Al Zaabi Trading LLC</div>
+        <div class="ps-meta">Trade Licence: DED-2018-0045892 · MOHRE: EST-2018-001234</div>
+      </div>
+      <div class="ps-title">SALARY SLIP — FEBRUARY 2025</div>
+      <div class="ps-body">
+        <div class="ps-emp-row">
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Employee Name</div><div class="ps-emp-val">${e.name}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Employee ID</div><div class="ps-emp-val">${e.id}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Department</div><div class="ps-emp-val">${e.dept}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Years of Service</div><div class="ps-emp-val">${yos} years</div></div>
+        </div>
+        <div class="ps-emp-row" style="padding-top:0;margin-top:-8px;">
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Emirates ID</div><div class="ps-emp-val" style="font-family:'IBM Plex Mono',monospace;font-size:12px;">${e.eid}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Bank</div><div class="ps-emp-val">${e.bank}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">IBAN</div><div class="ps-emp-val" style="font-family:'IBM Plex Mono',monospace;font-size:12px;">${ibanDisplay(e.iban)}</div></div>
+          <div class="ps-emp-field"><div class="ps-emp-lbl">Pay Period</div><div class="ps-emp-val">Feb 1–28, 2025</div></div>
+        </div>
+        <div class="ps-section">
+          <div class="ps-sec-title">Earnings</div>
+          <div class="ps-line"><span class="ps-line-label">Basic Salary</span><span class="ps-line-val">${formatAED(e.basic)}</span></div>
+          <div class="ps-line"><span class="ps-line-label">Housing Allowance</span><span class="ps-line-val">${formatAED(e.housing)}</span></div>
+          <div class="ps-line"><span class="ps-line-label">Transport Allowance</span><span class="ps-line-val">${formatAED(e.transport)}</span></div>
+          <div class="ps-line" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span class="ps-line-label" style="font-weight:700;">Total Earnings</span><span class="ps-line-val" style="font-size:15px;">${formatAED(totalSalary(e))}</span></div>
+        </div>
+        <div class="ps-section">
+          <div class="ps-sec-title">Deductions</div>
+          <div class="ps-line"><span class="ps-line-label">Absence / Leave Without Pay</span><span class="ps-line-val deduct">AED 0</span></div>
+          <div class="ps-line" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span class="ps-line-label" style="font-weight:700;">Total Deductions</span><span class="ps-line-val deduct">AED 0</span></div>
+        </div>
+      </div>
+      <div class="ps-total">
+        <div class="ps-total-lbl">Net Pay — February 2025</div>
+        <div class="ps-total-val">${formatAED(totalSalary(e))}</div>
+      </div>
+      <div class="ps-footer">
+        <span>WPS Ref: WPS-2025-02-AZ-8841 · Paid via ${e.bank}</span>
+        <span>Generated by PayGuard UAE · ${new Date().toLocaleDateString()}</span>
+      </div>
+    </div>`;
+  openM('payslipModal');
+}
+
+function renderCompliance(){
+  document.getElementById('complianceChecklist').innerHTML=[
+    {ico:'✅',cls:'pass',title:'WPS Enrollment Complete',sub:'All 12 employees registered on WPS system with valid IBANs'},
+    {ico:'✅',cls:'pass',title:'Emirates IDs Verified',sub:'All EIDs active and linked to MOHRE records'},
+    {ico:'✅',cls:'pass',title:'January 2025 Payroll Submitted',sub:'Submitted Jan 30, 2025 — within deadline'},
+    {ico:'⚠️',cls:'warn',title:'February 2025 Due in 8 Days',sub:'Deadline: February 26, 2025 — Begin payroll processing'},
+    {ico:'✅',cls:'pass',title:'MOHRE Establishment Registration',sub:'EST-2018-001234 · Status: Active'},
+    {ico:'✅',cls:'pass',title:'Trade Licence Valid',sub:'DED-2018-0045892 · Expires: March 2026'},
+  ].map(c=>`<div class="check-item"><div class="check-ico ${c.cls}">${c.ico}</div><div><div class="check-title">${c.title}</div><div class="check-sub">${c.sub}</div></div></div>`).join('');
+
+  document.getElementById('labourLaw').innerHTML=[
+    {rule:'WPS Deadline',detail:'Salaries must be paid by the last day of the following month. Most companies set internal deadline at 25th.'},
+    {rule:'Minimum Wage',detail:'UAE has no statutory minimum wage but MOHRE monitors salary adequacy via WPS data.'},
+    {rule:'Overtime',detail:'≤2 hrs/day overtime at 125% of hourly rate. Friday/holiday overtime at 150%.'},
+    {rule:'Annual Leave',detail:'2 days/month for employees with 1–5 years service. 30 days/year for 5+ years.'},
+    {rule:'Gratuity (EOSB)',detail:'21 days basic salary per year for first 5 years, 30 days/year thereafter.'},
+  ].map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">${r.rule}</div><div style="font-size:12px;color:var(--muted);line-height:1.6;">${r.detail}</div></div>`).join('');
+
+  document.getElementById('penaltyTable').innerHTML=penalties.map(p=>`
+    <tr><td style="font-weight:700;">${p.delay}</td><td><span class="badge ${p.delay.includes('>')? 'b-red':'b-amber'}">${p.type}</span></td><td class="td-mono" style="font-weight:700;color:var(--red);">${p.fine}</td><td style="font-size:12px;color:var(--muted);">${p.action}</td></tr>`).join('');
+}
+
+function renderViolations(){
+  document.getElementById('violationsTable').innerHTML=violations.map(v=>`
+    <tr>
+      <td style="font-weight:700;">${v.month}</td>
+      <td><span class="badge b-amber">${v.type}</span></td>
+      <td style="color:var(--red);font-weight:700;">${v.late} days</td>
+      <td style="color:var(--red);font-weight:700;font-family:'IBM Plex Mono',monospace;">${v.fine}</td>
+      <td><span class="badge b-green">Resolved</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openViolationDetail('${v.month}')">Details</button></td>
+    </tr>`).join('');
+}
+
+function openViolationDetail(month){
+  document.getElementById('violationContent').innerHTML=`
+    <div style="background:var(--amber-l);border:1px solid rgba(217,119,6,0.2);border-radius:var(--r-lg);padding:14px;margin-bottom:14px;">
+      <div style="font-weight:700;margin-bottom:6px;">${month} — Late WPS Submission</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7;">Payroll for December 2024 was submitted on January 2, 2025 — 3 days after the December 31 deadline. MOHRE assessed a fine of AED 10,000 which was paid on January 5, 2025.</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Action Taken:</div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);">
+      <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span>Fine of AED 10,000 paid to MOHRE on Jan 5, 2025</div>
+      <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span>Internal payroll deadline moved to 25th of each month</div>
+      <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span>Automated 15-day and 7-day deadline reminders enabled</div>
+      <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span>All subsequent months submitted on time</div>
+    </div>`;
+  openM('violationModal');
+}
+
+function calcEOSB(){
+  const basic=parseFloat(document.getElementById('eosb-emp').value)||8000;
+  const start=new Date(document.getElementById('eosb-start').value||'2020-03-01');
+  const end=new Date(document.getElementById('eosb-end').value)||new Date();
+  const reason=parseFloat(document.getElementById('eosb-reason').value)||1;
+  const unpaidDays=parseInt(document.getElementById('eosb-leave').value)||0;
+  const years=Math.max(0,(end-start)/(1000*60*60*24*365.25)-(unpaidDays/365));
+  if(years<1){document.getElementById('eosbAmount').textContent='No Entitlement';document.getElementById('eosbAmount').style.color='#f87171';return;}
+  const dailyBasic=basic/30;
+  let gratuity=0;
+  if(years<=5) gratuity=dailyBasic*21*years;
+  else gratuity=(dailyBasic*21*5)+(dailyBasic*30*(years-5));
+  gratuity*=reason;
+  document.getElementById('eosbAmount').textContent=formatAED(Math.round(gratuity));
+  document.getElementById('eosbAmount').style.color='#4ade80';
+}
+
+function renderEOSBGuide(){
+  document.getElementById('eosbGuide').innerHTML=[
+    {rule:'First 5 years',formula:'21 days of basic salary per year'},
+    {rule:'After 5 years',formula:'30 days of basic salary per year'},
+    {rule:'Resignation <1yr',formula:'No entitlement'},
+    {rule:'Resignation 1–3yrs',formula:'1/3 of entitlement'},
+    {rule:'Resignation 3–5yrs',formula:'2/3 of entitlement'},
+    {rule:'Resignation ≥5yrs',formula:'Full entitlement'},
+    {rule:'Termination (employer)',formula:'Full entitlement always'},
+    {rule:'Termination (Article 120)',formula:'Zero entitlement'},
+  ].map(r=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;"><span style="font-weight:700;color:var(--text);">${r.rule}</span><span style="color:var(--muted);">${r.formula}</span></div>`).join('');
+  document.getElementById('eosbTable').innerHTML=[
+    {years:'1 year',basic8:'AED 5,600',basic12:'AED 8,400',basic15:'AED 10,500'},
+    {years:'3 years',basic8:'AED 16,800',basic12:'AED 25,200',basic15:'AED 31,500'},
+    {years:'5 years',basic8:'AED 28,000',basic12:'AED 42,000',basic15:'AED 52,500'},
+    {years:'10 years',basic8:'AED 71,000',basic12:'AED 106,500',basic15:'AED 133,000'},
+    {years:'15 years',basic8:'AED 121,000',basic12:'AED 181,500',basic15:'AED 226,500'},
+  ].map(r=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;align-items:center;"><span style="font-weight:700;">${r.years}</span><span class="td-mono">${r.basic8}</span><span class="td-mono">${r.basic12}</span><span class="td-mono">${r.basic15}</span></div>`).join('');
+}
+
+function renderHistory(){
+  document.getElementById('historyTable').innerHTML=payrollHistory.map(h=>`
+    <tr>
+      <td style="font-weight:700;">${h.period}</td>
+      <td class="td-m">${h.date}</td>
+      <td>${h.employees}</td>
+      <td class="td-mono" style="font-weight:700;">${formatAED(h.total)}</td>
+      <td class="td-mono" style="font-size:12px;">${h.ref}</td>
+      <td><span class="badge ${h.status==='submitted'?'b-green':h.status==='late'?'b-amber':'b-blue'}">${h.status==='late'?'Late ('+h.days+'d)':h.status}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="toast('Loading payroll details for '+('${h.period}')+'...','')">View</button>
+        <button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="toast('Report downloading...','ok')">↓</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderReports(){
+  const reps=[
+    {ico:'📊',title:'Monthly Payroll Summary',sub:'Detailed breakdown of all salaries, allowances and deductions',btn:'Generate'},
+    {ico:'🏛️',title:'WPS Compliance Certificate',sub:'MOHRE-format compliance attestation letter',btn:'Generate'},
+    {ico:'💼',title:'EOSB Provision Report',sub:'Estimated gratuity liability for all employees',btn:'Generate'},
+    {ico:'📈',title:'Salary Cost Analysis',sub:'Department-wise payroll cost trends',btn:'Generate'},
+    {ico:'⚠️',title:'Violation History Report',sub:'All WPS violations and penalties history',btn:'Generate'},
+    {ico:'👥',title:'Employee Master Report',sub:'Complete employee register with all payroll details',btn:'Export'},
+  ];
+  document.getElementById('reportCards').innerHTML=reps.map(r=>`
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh);">
+      <div style="font-size:28px;margin-bottom:10px;">${r.ico}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;">${r.title}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">${r.sub}</div>
+      <button class="btn btn-blue btn-sm btn-full" onclick="toast('${r.title} generating...','ok')">📄 ${r.btn} PDF</button>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────────────────────────────────────
+function addEmployee(){
+  const name=document.getElementById('e-name').value;
+  const eid=document.getElementById('e-eid').value;
+  if(!name||!eid){toast('Please fill required fields','err');return;}
+  const newEmp={
+    id:'EMP-0'+String(employees.length+1).padStart(2,'0'),
+    name:name||'New Employee',
+    eid:eid||'784-0000-0000000-0',
+    iban:document.getElementById('e-iban').value||'AE000000000000000000000',
+    bank:document.getElementById('e-bank').value,
+    basic:parseFloat(document.getElementById('e-basic').value)||5000,
+    housing:parseFloat(document.getElementById('e-housing').value)||0,
+    transport:parseFloat(document.getElementById('e-transport').value)||0,
+    dept:document.getElementById('e-dept').value,
+    start:document.getElementById('e-start').value||new Date().toISOString().split('T')[0],
+    status:'active',
+  };
+  employees.push(newEmp);
+  closeM('addEmpModal');
+  renderEmployees();renderDashboard();
+  document.getElementById('empCount').textContent=employees.length;
+  toast('✅ '+newEmp.name+' added to WPS payroll!','ok');
+}
+
+function goWpsStep(step){
+  wpsStep=step;
+  [1,2,3].forEach(s=>{
+    const el=document.getElementById('wpsStep'+s);
+    if(el)el.style.display=s===step?'block':'none';
+  });
+  // Update step bar
+  const stepBar=document.getElementById('wpsStepBar');
+  const stepDefs=[{n:1,l:'Review Payroll'},{n:2,l:'Generate WPS File'},{n:3,l:'Submit & Confirm'}];
+  stepBar.innerHTML=stepDefs.map((s,i)=>`
+    <div class="step-item">
+      <div class="step-circle ${s.n<step?'done':s.n===step?'active':''}">${s.n<step?'✓':s.n}</div>
+      <span class="step-label ${s.n<step?'done':s.n===step?'active':''}">${s.l}</span>
+      ${i<stepDefs.length-1?`<div class="step-line ${s.n<step?'done':''}"></div>`:''}
+    </div>`).join('');
+  if(step===2)renderWPSFile();
+  if(step===3){document.getElementById('submitTime').textContent=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────────────────────
+function showPg(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(el&&el.classList)el.classList.add('on');
+  if(id==='dashboard')renderDashboard();
+  if(id==='employees')renderEmployees();
+  if(id==='wps'){renderPayrollReview();goWpsStep(1);}
+  if(id==='payslips')renderPayslips();
+  if(id==='compliance')renderCompliance();
+  if(id==='violations')renderViolations();
+  if(id==='eosb'){calcEOSB();renderEOSBGuide();}
+  if(id==='history')renderHistory();
+  if(id==='reports')renderReports();
+}
+
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function toast(msg,type){
+  const wrap=document.getElementById('toasts');const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');t.textContent=msg;wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';t.style.transition='all 0.3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+renderDashboard();
+// Set EOSB end date default to today
+document.getElementById('eosb-end').value=new Date().toISOString().split('T')[0];
+// Init WPS step bar
+goWpsStep(1);
+</script>
+</body>
+</html>
